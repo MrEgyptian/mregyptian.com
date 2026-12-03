@@ -2,13 +2,13 @@ import { connection } from "next/server";
 import { ContactTelegramManager } from "../../../admin/contact-telegram-manager";
 import { AdminPathEditor } from "../../../admin/admin-path-editor";
 import { getAdminPathSettings } from "../../../../lib/admin-path";
-import { getContactTelegramBotSettings } from "../../../../lib/contact-messages";
+import { getContactTelegramSettings } from "../../../../lib/contact-messages";
 
 export default async function AdminSettingsPage() {
   await connection();
-  const [settings, telegramBots] = await Promise.all([
+  const [settings, telegramSettings] = await Promise.all([
     getAdminPathSettings(),
-    getContactTelegramBotSettings(),
+    getContactTelegramSettings(),
   ]);
   return (
     <div>
@@ -24,7 +24,7 @@ export default async function AdminSettingsPage() {
         envDefaultAdminPath={settings.envDefaultPath}
         isAdminPathOverride={settings.isOverride}
       />
-      <ContactTelegramManager initialBots={telegramBots} />
+      <ContactTelegramManager initialSettings={telegramSettings} />
     </div>
   );
 }

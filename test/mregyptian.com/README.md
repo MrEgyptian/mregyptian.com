@@ -87,10 +87,11 @@ PostgreSQL.
 - `<ADMIN_PATH>/logs` shows successful sessions, failed sign-ins, user IP
   history, and user-management actions. `<ADMIN_PATH>/activity` shows content
   and settings changes.
-- `<ADMIN_PATH>/settings` manages Telegram bot-token and chat-ID pairs for the
-  public contact form. Tokens are write-only in the panel and are never returned
-  to the browser. Run `npm run db:migrate` after deploying to create the
-  configuration and contact rate-limit tables.
+- `<ADMIN_PATH>/settings` manages Telegram bot tokens and chat IDs in separate
+  sections. Select one configured bot to send contact messages to every listed
+  chat ID. Tokens are write-only in the panel and are never returned to the
+  browser. Run `npm run db:migrate` after deploying to create the configuration
+  and contact rate-limit tables.
 - The public contact endpoint accepts up to eight submissions per IP in eight hours.
   It sends valid messages to every configured Telegram destination and does not
   store message contents in PostgreSQL. The daily `npm run db:cleanup` task

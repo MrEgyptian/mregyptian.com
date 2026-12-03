@@ -7,80 +7,141 @@ const contactRateLimit = 8;
 const contactRateWindowMs = 8 * 60 * 60 * 1000;
 const telegramDeliveryConcurrency = 10;
 
-export type ContactTelegramBotInput = {
+type ContactTelegramTokenInput = {
   id: number | null;
+  name: string;
   token: string;
-  chatId: string;
 };
 
-type ContactTelegramBot = {
+type ContactTelegramToken = {
   id: number;
+  name: string;
   bot_token: string;
+};
+
+type ContactTelegramDestination = {
+  id: number;
   chat_id: string;
 };
 
 export type ContactTelegramBotSettings = {
   id: number;
-  chatId: string;
+  name: string;
   hasToken: true;
+};
+
+export type ContactTelegramAdminSettings = {
+  bots: ContactTelegramBotSettings[];
+  chatIds: string[];
+  selectedBotId: number | null;
 };
 
 export class ContactSettingsValidationError extends Error {}
 
-function validateBots(input: unknown): ContactTelegramBotInput[] {
+function validateTokens(input: unknown): ContactTelegramTokenInput[] {
   if (!Array.isArray(input)) {
-    throw new ContactSettingsValidationError("Telegram destinations must be a list.");
+    throw new ContactSettingsValidationError("Telegram bots must be a list.");
   }
 
   const seenIds = new Set<number>();
-  const bots: ContactTelegramBotInput[] = [];
+  const tokens: ContactTelegramTokenInput[] = [];
   for (const [index, item] of input.entries()) {
     if (!item || typeof item !== "object" || Array.isArray(item)) {
-      throw new ContactSettingsValidationError(`Telegram destination ${index + 1} is invalid.`);
+      throw new ContactSettingsValidationError(`Telegram bot ${index + 1} is invalid.`);
     }
 
     const row = item as Record<string, unknown>;
     const id = row.id === null ? null : row.id;
+    const name = typeof row.name === "string" ? row.name.trim() : "";
     const token = typeof row.token === "string" ? row.token.trim() : "";
-    const chatId = typeof row.chatId === "string" ? row.chatId.trim() : "";
 
-    if (id === null && !token && !chatId) continue;
+    if (id === null && !name && !token) continue;
     if (id !== null && (!Number.isSafeInteger(id) || (id as number) < 1)) {
-      throw new ContactSettingsValidationError(`Telegram destination ${index + 1} is invalid.`);
+      throw new ContactSettingsValidationError(`Telegram bot ${index + 1} is invalid.`);
     }
     if (id !== null && seenIds.has(id as number)) {
-      throw new ContactSettingsValidationError("A Telegram destination was included more than once.");
+      throw new ContactSettingsValidationError("A Telegram bot was included more than once.");
     }
     if (id !== null) seenIds.add(id as number);
+    if (!name || name.length > 80) {
+      throw new ContactSettingsValidationError(
+        `Enter a name of 1–80 characters for Telegram bot ${index + 1}.`,
+      );
+    }
     if (token.length > 256 || (token && !/^\d{6,}:[A-Za-z0-9_-]{20,}$/.test(token))) {
       throw new ContactSettingsValidationError(
-        `Enter a valid Telegram bot token for destination ${index + 1}.`,
+        `Enter a valid Telegram bot token for bot ${index + 1}.`,
       );
     }
-    if (
-      !chatId ||
-      chatId.length > 64 ||
-      !(/^-?\d{1,20}$/.test(chatId) || /^@[A-Za-z0-9_]{5,32}$/.test(chatId))
-    ) {
+    if (id === null && !token) {
       throw new ContactSettingsValidationError(
-        `Enter a numeric chat ID or @channel username for destination ${index + 1}.`,
+        `Enter a bot token for Telegram bot ${index + 1}.`,
       );
     }
 
-    bots.push({ id: id as number | null, token, chatId });
+    tokens.push({ id: id as number | null, name, token });
   }
 
-  return bots;
+  return tokens;
 }
 
-export async function getContactTelegramBotSettings(): Promise<ContactTelegramBotSettings[]> {
-  const result = await getPool().query<{ id: number; chat_id: string }>(
-    `SELECT id, chat_id FROM contact_telegram_bots ORDER BY id`,
-  );
-  return result.rows.map((row) => ({ id: row.id, chatId: row.chat_id, hasToken: true }));
+function validateChatIds(input: unknown) {
+  if (typeof input !== "string") {
+    throw new ContactSettingsValidationError("Chat IDs must be provided as text.");
+  }
+
+  const chatIds = [
+    ...new Set(
+      input
+        .trim()
+        .split(/[,\r\n]+/)
+        .map((chatId) => chatId.trim())
+        .filter(Boolean),
+    ),
+  ];
+  if (
+    chatIds.some(
+      (chatId) =>
+        chatId.length > 64 ||
+        !(/^-?\d{1,20}$/.test(chatId) || /^@[A-Za-z0-9_]{5,32}$/.test(chatId)),
+    )
+  ) {
+    throw new ContactSettingsValidationError(
+      "Use numeric chat IDs or @channel usernames, one per line or separated by commas.",
+    );
+  }
+  return chatIds;
 }
 
-export async function saveContactTelegramBotsForSession(
+function validateSelectedBotId(input: unknown): number | null {
+  if (input === null) return null;
+  if (!Number.isSafeInteger(input) || (input as number) < 1) {
+    throw new ContactSettingsValidationError("Select a valid Telegram bot.");
+  }
+  return input as number;
+}
+
+export async function getContactTelegramSettings(): Promise<ContactTelegramAdminSettings> {
+  const pool = getPool();
+  const [bots, chatIds, settings] = await Promise.all([
+    pool.query<{ id: number; name: string }>(
+      `SELECT id, name FROM contact_telegram_tokens ORDER BY id`,
+    ),
+    pool.query<{ chat_id: string }>(
+      `SELECT chat_id FROM contact_telegram_chat_ids ORDER BY id`,
+    ),
+    pool.query<{ selected_bot_id: number | null }>(
+      `SELECT selected_bot_id FROM contact_telegram_settings WHERE singleton = TRUE`,
+    ),
+  ]);
+  return {
+    bots: bots.rows.map((bot) => ({ ...bot, hasToken: true })),
+    chatIds: chatIds.rows.map((row) => row.chat_id),
+    selectedBotId: settings.rows[0]?.selected_bot_id ?? null,
+  };
+}
+
+export async function saveContactTelegramTokensForSession(
   input: unknown,
   sessionToken: string | undefined,
 ) {
@@ -89,55 +150,143 @@ export async function saveContactTelegramBotsForSession(
     throw new ContactSettingsValidationError("Your admin session has expired.");
   }
 
-  const requestedBots = validateBots(input);
+  const requestedTokens = validateTokens(input);
   const client = await getPool().connect();
 
   try {
     await client.query("BEGIN");
-    await client.query("SELECT pg_advisory_xact_lock(7319624005)");
-    const existingResult = await client.query<ContactTelegramBot>(
-      `SELECT id, bot_token, chat_id FROM contact_telegram_bots FOR UPDATE`,
+    await client.query("SELECT pg_advisory_xact_lock(7319624006)");
+    const existingResult = await client.query<ContactTelegramToken>(
+      `SELECT id, name, bot_token FROM contact_telegram_tokens FOR UPDATE`,
     );
     const existingBots = new Map(existingResult.rows.map((bot) => [bot.id, bot]));
-    const resolvedBots = requestedBots.map((requested, index) => {
+    const resolvedTokens = requestedTokens.map((requested, index) => {
       const existing = requested.id === null ? undefined : existingBots.get(requested.id);
       if (requested.id !== null && !existing) {
         throw new ContactSettingsValidationError(
-          `Telegram destination ${index + 1} no longer exists. Reload the page and try again.`,
+          `Telegram bot ${index + 1} no longer exists. Reload the page and try again.`,
         );
       }
       const token = requested.token || existing?.bot_token;
       if (!token) {
         throw new ContactSettingsValidationError(
-          `Enter a bot token for Telegram destination ${index + 1}.`,
+          `Enter a bot token for Telegram bot ${index + 1}.`,
         );
       }
-      return { token, chatId: requested.chatId };
+      return { ...requested, token };
     });
 
-    await client.query("DELETE FROM contact_telegram_bots");
-    const savedBots: ContactTelegramBotSettings[] = [];
-    for (const bot of resolvedBots) {
-      const result = await client.query<{ id: number; chat_id: string }>(
-        `INSERT INTO contact_telegram_bots (bot_token, chat_id, created_by)
-         VALUES ($1, $2, $3)
-         RETURNING id, chat_id`,
-        [bot.token, bot.chatId, actorId],
-      );
-      savedBots.push({
-        id: result.rows[0].id,
-        chatId: result.rows[0].chat_id,
-        hasToken: true,
-      });
+    const seenTokens = new Set<string>();
+    for (const [index, bot] of resolvedTokens.entries()) {
+      if (seenTokens.has(bot.token)) {
+        throw new ContactSettingsValidationError(
+          `Telegram bot token ${index + 1} duplicates another configured token.`,
+        );
+      }
+      seenTokens.add(bot.token);
     }
+
+    const retainedIds = resolvedTokens
+      .map((bot) => bot.id)
+      .filter((id): id is number => id !== null);
+    for (const bot of resolvedTokens) {
+      if (bot.id === null) {
+        await client.query(
+          `INSERT INTO contact_telegram_tokens (name, bot_token, created_by)
+           VALUES ($1, $2, $3)`,
+          [bot.name, bot.token, actorId],
+        );
+      } else {
+        await client.query(
+          `UPDATE contact_telegram_tokens
+           SET name = $2, bot_token = $3, updated_at = NOW()
+           WHERE id = $1`,
+          [bot.id, bot.name, bot.token],
+        );
+      }
+    }
+    await client.query(
+      `DELETE FROM contact_telegram_tokens WHERE NOT (id = ANY($1::INTEGER[]))`,
+      [retainedIds],
+    );
+    const savedBots = await client.query<{ id: number; name: string }>(
+      `SELECT id, name FROM contact_telegram_tokens ORDER BY id`,
+    );
+    const selectedBot = await client.query<{ selected_bot_id: number | null }>(
+      `SELECT selected_bot_id FROM contact_telegram_settings WHERE singleton = TRUE`,
+    );
 
     await client.query(
       `INSERT INTO admin_audit_log (actor_user_id, action, details)
        VALUES ($1, 'contact.telegram_bots.updated', $2::jsonb)`,
-      [actorId, JSON.stringify({ destinationCount: savedBots.length })],
+      [actorId, JSON.stringify({ botCount: savedBots.rows.length })],
     );
     await client.query("COMMIT");
-    return savedBots;
+    return {
+      bots: savedBots.rows.map((bot) => ({ ...bot, hasToken: true as const })),
+      selectedBotId: selectedBot.rows[0]?.selected_bot_id ?? null,
+    };
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+export async function saveContactTelegramChatIdsForSession(
+  input: unknown,
+  selectedBotIdInput: unknown,
+  sessionToken: string | undefined,
+) {
+  const actorId = await getUserIdForSessionToken(sessionToken);
+  if (actorId === null) {
+    throw new ContactSettingsValidationError("Your admin session has expired.");
+  }
+
+  const chatIds = validateChatIds(input);
+  const selectedBotId = validateSelectedBotId(selectedBotIdInput);
+  if (chatIds.length > 0 && selectedBotId === null) {
+    throw new ContactSettingsValidationError("Select the bot that should send to these chat IDs.");
+  }
+
+  const client = await getPool().connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock(7319624007)");
+    if (selectedBotId !== null) {
+      const bot = await client.query(
+        `SELECT 1 FROM contact_telegram_tokens WHERE id = $1`,
+        [selectedBotId],
+      );
+      if (bot.rowCount !== 1) {
+        throw new ContactSettingsValidationError(
+          "The selected Telegram bot no longer exists. Choose another bot and try again.",
+        );
+      }
+    }
+
+    await client.query(
+      `UPDATE contact_telegram_settings
+       SET selected_bot_id = $1
+       WHERE singleton = TRUE`,
+      [selectedBotId],
+    );
+    await client.query("DELETE FROM contact_telegram_chat_ids");
+    for (const chatId of chatIds) {
+      await client.query(
+        `INSERT INTO contact_telegram_chat_ids (chat_id, created_by)
+         VALUES ($1, $2)`,
+        [chatId, actorId],
+      );
+    }
+    await client.query(
+      `INSERT INTO admin_audit_log (actor_user_id, action, details)
+       VALUES ($1, 'contact.telegram_chat_ids.updated', $2::jsonb)`,
+      [actorId, JSON.stringify({ chatIdCount: chatIds.length, selectedBotId })],
+    );
+    await client.query("COMMIT");
+    return { chatIds, selectedBotId };
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
@@ -186,8 +335,13 @@ export type ContactMessage = {
 };
 
 export async function deliverContactMessage(message: ContactMessage) {
-  const result = await getPool().query<ContactTelegramBot>(
-    `SELECT id, bot_token, chat_id FROM contact_telegram_bots ORDER BY id`,
+  const result = await getPool().query<ContactTelegramDestination & { bot_token: string }>(
+    `SELECT chat_ids.id, tokens.bot_token, chat_ids.chat_id
+     FROM contact_telegram_settings AS settings
+     JOIN contact_telegram_tokens AS tokens ON tokens.id = settings.selected_bot_id
+     CROSS JOIN contact_telegram_chat_ids AS chat_ids
+     WHERE settings.singleton = TRUE
+     ORDER BY chat_ids.id`,
   );
   const bots = result.rows;
   if (bots.length === 0) return { delivered: 0, failed: 0 };

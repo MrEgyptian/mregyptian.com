@@ -19,7 +19,8 @@ import {
 import { adminSessionCookieName } from "../../lib/admin-session";
 import {
   ContactSettingsValidationError,
-  saveContactTelegramBotsForSession,
+  saveContactTelegramChatIdsForSession,
+  saveContactTelegramTokensForSession,
 } from "../../lib/contact-messages";
 import {
   ContentValidationError,
@@ -92,11 +93,31 @@ export async function saveAdminPath(path: string) {
   }
 }
 
-export async function saveContactTelegramBots(bots: unknown) {
+export async function saveContactTelegramTokens(bots: unknown) {
   const token = (await cookies()).get(adminSessionCookieName)?.value;
   try {
-    const savedBots = await saveContactTelegramBotsForSession(bots, token);
-    return { ok: true as const, bots: savedBots };
+    const savedSettings = await saveContactTelegramTokensForSession(bots, token);
+    return { ok: true as const, ...savedSettings };
+  } catch (error) {
+    if (error instanceof ContactSettingsValidationError) {
+      return { ok: false as const, message: error.message };
+    }
+    throw error;
+  }
+}
+
+export async function saveContactTelegramChatIds(
+  chatIds: string,
+  selectedBotId: number | null,
+) {
+  const token = (await cookies()).get(adminSessionCookieName)?.value;
+  try {
+    const savedSettings = await saveContactTelegramChatIdsForSession(
+      chatIds,
+      selectedBotId,
+      token,
+    );
+    return { ok: true as const, ...savedSettings };
   } catch (error) {
     if (error instanceof ContactSettingsValidationError) {
       return { ok: false as const, message: error.message };
