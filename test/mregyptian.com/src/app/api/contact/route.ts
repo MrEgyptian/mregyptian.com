@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import {
   deliverContactMessage,
@@ -26,6 +27,16 @@ function validateContactMessage(input: unknown): ContactMessage | null {
     subject: fields.subject.trim(),
     message: fields.message.trim(),
   };
+  const browserFingerprint = fields.browserFingerprint;
+  const browserFingerprintConsent = fields.browserFingerprintConsent;
+  const hasBrowserFingerprint = typeof browserFingerprint === "string";
+  const fingerprintIsValid =
+    (browserFingerprint === undefined ||
+      browserFingerprint === null ||
+      (hasBrowserFingerprint && /^[0-9a-f]{64}$/.test(browserFingerprint))) &&
+    (browserFingerprintConsent === undefined ||
+      typeof browserFingerprintConsent === "boolean") &&
+    (browserFingerprintConsent === true) === hasBrowserFingerprint;
   if (
     !message.name ||
     message.name.length > 100 ||
@@ -36,11 +47,16 @@ function validateContactMessage(input: unknown): ContactMessage | null {
     message.subject.length > 150 ||
     /[\u0000-\u001f\u007f]/.test(message.subject) ||
     !message.message ||
-    message.message.length > 3000
+    message.message.length > 3000 ||
+    !fingerprintIsValid
   ) {
     return null;
   }
-  return message;
+  return {
+    ...message,
+    browserFingerprint:
+      typeof browserFingerprint === "string" ? browserFingerprint : null,
+  };
 }
 
 export async function POST(request: NextRequest) {
@@ -107,7 +123,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const delivery = await deliverContactMessage(message);
+  const delivery = await deliverContactMessage(message, randomUUID());
   if (delivery.delivered === 0) {
     return NextResponse.json(
       { error: "Your message could not be delivered right now. Please try again later." },

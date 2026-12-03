@@ -133,6 +133,11 @@ export type PageContentMap = {
 
 export type PageContentKey = keyof PageContentMap;
 
+export const privacyRequiredDisclosures = [
+  "Contact form messages include the name, email address, subject, and message you submit, plus a random user ID generated for that submission. They are sent to the site's configured Telegram destinations so the site owner can reply. Message contents and submission IDs are not saved in the site's database. A one-way IP digest is used for abuse prevention and removed after one day.",
+  "Browser fingerprinting is optional and only occurs if you select the checkbox on the contact form. Your browser computes a SHA-256 digest from a canvas rendering and selected browser/device attributes, and sends that digest with your message to the configured Telegram destinations. It may act as a pseudonymous browser identifier; hashing does not make it anonymous. The site does not store the raw inputs or the digest in its database.",
+];
+
 export const pageContentDefaults: PageContentMap = {
   home: {
     heroEyebrow: "SOFTWARE & WEB SOLUTIONS",
@@ -434,8 +439,7 @@ export const pageContentDefaults: PageContentMap = {
       "The public portfolio does not require an account. When an administrator signs in, the site records the account name, login time, user-agent, and—when supplied by the trusted hosting proxy—the IP address. This information is used to secure and operate the admin workspace.",
       "Admin sessions use an HttpOnly, SameSite cookie containing a random token. The database stores only its SHA-256 digest; sessions expire after seven days and can be revoked by signing out.",
       "Login records, IP history, failed sign-in attempts, and the most recent user-agent are retained until the daily cleanup task removes records older than 30 days. The task also clears older user-agent data. The hosting provider may separately retain infrastructure logs under its own policies.",
-      "If you use the contact form, your name, email address, subject, and message are sent to the site's configured Telegram destinations so the site owner can reply. The form does not save message contents in the site's database. A one-way IP digest is used for abuse prevention and removed after one day.",
-      "Browser canvas or graphics fingerprints are not collected. The site does not use them to identify administrators or revoke sessions.",
+      ...privacyRequiredDisclosures,
     ],
   },
 };

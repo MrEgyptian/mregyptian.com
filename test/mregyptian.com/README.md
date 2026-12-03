@@ -48,7 +48,9 @@ PostgreSQL.
    `X-Forwarded-For`. The app prefers a valid `X-Real-IP`, then uses the first
    valid address in `X-Forwarded-For`; forwarded headers must not be accepted
    from untrusted clients. Direct local requests without either header have no
-   attributable IP. The app stores no canvas or WebGL fingerprints.
+   attributable IP. The contact form offers optional browser fingerprinting:
+   when selected, a SHA-256 digest of canvas and browser/device signals is sent
+   with the message to Telegram, but it is not stored in PostgreSQL.
 5. Schedule the cleanup command to run daily:
 
    ```sh
@@ -87,15 +89,17 @@ PostgreSQL.
 - `<ADMIN_PATH>/logs` shows successful sessions, failed sign-ins, user IP
   history, and user-management actions. `<ADMIN_PATH>/activity` shows content
   and settings changes.
-- `<ADMIN_PATH>/settings` manages Telegram bot tokens and chat IDs in separate
-  sections. Select one configured bot to send contact messages to every listed
-  chat ID. Tokens are write-only in the panel and are never returned to the
-  browser. Run `npm run db:migrate` after deploying to create the configuration
-  and contact rate-limit tables.
+- `<ADMIN_PATH>/settings` manages Telegram bot tokens, the editable RichMessage
+  template, and chat IDs in separate sections. Select one configured bot to send
+  contact messages to every listed chat ID. Tokens are write-only in the panel
+  and are never returned to the browser. Run `npm run db:migrate` after
+  deploying to create the configuration and contact rate-limit tables.
 - The public contact endpoint accepts up to eight submissions per IP in eight hours.
-  It sends valid messages to every configured Telegram destination and does not
-  store message contents in PostgreSQL. The daily `npm run db:cleanup` task
-  removes the one-way IP digests used by this rate limit after one day.
+  It sends valid messages, a random per-submission user ID, and an optional
+  browser fingerprint to every configured Telegram destination. It does not
+  store message contents, submission IDs, or fingerprints in PostgreSQL. The
+  daily `npm run db:cleanup` task removes the one-way IP digests used by this
+  rate limit after one day.
 - Configure platform-level rate limiting for `<ADMIN_PATH>/login` before exposing the
   admin endpoint publicly.
 - `users.id` is a PostgreSQL-generated integer. Passwords use scrypt, not

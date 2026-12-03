@@ -19,7 +19,9 @@ import {
 import { adminSessionCookieName } from "../../lib/admin-session";
 import {
   ContactSettingsValidationError,
+  lookupTelegramBotUsernameForSession,
   saveContactTelegramChatIdsForSession,
+  saveContactTelegramMessageTemplateForSession,
   saveContactTelegramTokensForSession,
 } from "../../lib/contact-messages";
 import {
@@ -106,6 +108,25 @@ export async function saveContactTelegramTokens(bots: unknown) {
   }
 }
 
+export async function lookupContactTelegramBotUsername(token: unknown) {
+  const sessionToken = (await cookies()).get(adminSessionCookieName)?.value;
+  try {
+    const username = await lookupTelegramBotUsernameForSession(token, sessionToken);
+    if (!username) {
+      return {
+        ok: false as const,
+        message: "Telegram could not verify this token. Check it and try again.",
+      };
+    }
+    return { ok: true as const, username };
+  } catch (error) {
+    if (error instanceof ContactSettingsValidationError) {
+      return { ok: false as const, message: error.message };
+    }
+    throw error;
+  }
+}
+
 export async function saveContactTelegramChatIds(
   chatIds: string,
   selectedBotId: number | null,
@@ -115,6 +136,22 @@ export async function saveContactTelegramChatIds(
     const savedSettings = await saveContactTelegramChatIdsForSession(
       chatIds,
       selectedBotId,
+      token,
+    );
+    return { ok: true as const, ...savedSettings };
+  } catch (error) {
+    if (error instanceof ContactSettingsValidationError) {
+      return { ok: false as const, message: error.message };
+    }
+    throw error;
+  }
+}
+
+export async function saveContactTelegramMessageTemplate(messageTemplate: string) {
+  const token = (await cookies()).get(adminSessionCookieName)?.value;
+  try {
+    const savedSettings = await saveContactTelegramMessageTemplateForSession(
+      messageTemplate,
       token,
     );
     return { ok: true as const, ...savedSettings };
