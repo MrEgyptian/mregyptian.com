@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" fill="none">
+  <defs>
+    <linearGradient id="background" x1="1080" y1="40" x2="120" y2="690" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#17362F"/>
+      <stop offset="1" stop-color="#0B1020"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#34D399"/>
+      <stop offset="1" stop-color="#A3E635"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="720" fill="url(#background)"/>
+  <circle cx="178" cy="92" r="190" fill="#34D399" opacity=".08"/>
+  <rect x="112" y="72" width="976" height="576" rx="28" fill="#0E1728" stroke="#FFFFFF" stroke-opacity=".14"/>
+  <path d="M140 100h920v62H140z" fill="#14251F"/>
+  <circle cx="174" cy="131" r="7" fill="#FB7185"/>
+  <circle cx="198" cy="131" r="7" fill="#FBBF24"/>
+  <circle cx="222" cy="131" r="7" fill="#34D399"/>
+  <text x="270" y="138" fill="#E2E8F0" font-family="Arial,sans-serif" font-size="18" font-weight="700">WHATSAPP SUPPORT FLOW</text>
+  <text x="910" y="137" fill="#4ADE80" font-family="Arial,sans-serif" font-size="13" letter-spacing="2">CONCEPT PREVIEW</text>
+  <rect x="144" y="184" width="912" height="432" rx="18" fill="#101D1B"/>
+  <text x="178" y="222" fill="#94A3B8" font-family="Arial,sans-serif" font-size="13" letter-spacing="2">SAMPLE CUSTOMER JOURNEY</text>
+  <rect x="178" y="250" width="342" height="66" rx="16" fill="#1F2C2B"/>
+  <text x="202" y="278" fill="#E2E8F0" font-family="Arial,sans-serif" font-size="15">Hi, I need help with my booking.</text>
+  <text x="202" y="300" fill="#64748B" font-family="Arial,sans-serif" font-size="12">Customer · 09:18</text>
+  <rect x="590" y="336" width="424" height="100" rx="16" fill="#12392D" stroke="#34D399" stroke-opacity=".25"/>
+  <text x="616" y="368" fill="#BBF7D0" font-family="Arial,sans-serif" font-size="12" letter-spacing="1">AUTOMATED FIRST RESPONSE</text>
+  <text x="616" y="398" fill="#E2E8F0" font-family="Arial,sans-serif" font-size="15">I can help with that. Choose a topic</text>
+  <text x="616" y="420" fill="#E2E8F0" font-family="Arial,sans-serif" font-size="15">or ask to speak with a team member.</text>
+  <rect x="178" y="466" width="236" height="40" rx="20" fill="#1A3028"/>
+  <text x="202" y="491" fill="#A7F3D0" font-family="Arial,sans-serif" font-size="13">Check a booking</text>
+  <rect x="428" y="466" width="206" height="40" rx="20" fill="#1A3028"/>
+  <text x="452" y="491" fill="#A7F3D0" font-family="Arial,sans-serif" font-size="13">Talk to a person</text>
+  <rect x="178" y="548" width="836" height="40" rx="12" fill="#0B1413" stroke="#FFFFFF" stroke-opacity=".1"/>
+  <text x="202" y="573" fill="#64748B" font-family="Arial,sans-serif" font-size="13">Illustrative interface — approved platform integration required</text>
+</svg>

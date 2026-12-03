@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" fill="none">
+  <defs>
+    <linearGradient id="background" x1="120" y1="80" x2="1080" y2="680" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#10263D"/>
+      <stop offset="1" stop-color="#0B1020"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="720" fill="url(#background)"/>
+  <circle cx="1020" cy="80" r="220" fill="#38BDF8" opacity=".08"/>
+  <rect x="112" y="72" width="976" height="576" rx="28" fill="#0E1728" stroke="#FFFFFF" stroke-opacity=".14"/>
+  <path d="M140 100h920v62H140z" fill="#131F33"/>
+  <circle cx="174" cy="131" r="7" fill="#FB7185"/>
+  <circle cx="198" cy="131" r="7" fill="#FBBF24"/>
+  <circle cx="222" cy="131" r="7" fill="#34D399"/>
+  <text x="270" y="138" fill="#E2E8F0" font-family="Arial,sans-serif" font-size="18" font-weight="700">TELEGRAM ASSISTANT</text>
+  <text x="910" y="137" fill="#38BDF8" font-family="Arial,sans-serif" font-size="13" letter-spacing="2">CONCEPT PREVIEW</text>
+  <rect x="142" y="182" width="262" height="438" rx="18" fill="#111C2E"/>
+  <text x="174" y="222" fill="#94A3B8" font-family="Arial,sans-serif" font-size="13" letter-spacing="2">BOT WORKSPACE</text>
+  <rect x="166" y="250" width="210" height="54" rx="12" fill="#1D2D43"/>
+  <circle cx="192" cy="277" r="12" fill="url(#accent)"/>
+  <text x="216" y="274" fill="#E2E8F0" font-family="Arial,sans-serif" font-size="14">Ask a question</text>
+  <text x="216" y="292" fill="#64748B" font-family="Arial,sans-serif" font-size="11">AI assistant</text>
+  <rect x="166" y="320" width="210" height="54" rx="12" fill="#1D2D43"/>
+  <circle cx="192" cy="347" r="12" fill="#A78BFA"/>
+  <text x="216" y="344" fill="#E2E8F0" font-family="Arial,sans-serif" font-size="14">Notifications</text>
+  <text x="216" y="362" fill="#64748B" font-family="Arial,sans-serif" font-size="11">Connected services</text>
+  <text x="174" y="422" fill="#64748B" font-family="Arial,sans-serif" font-size="12">EXAMPLE COMMANDS</text>
+  <rect x="166" y="442" width="92" height="30" rx="15" fill="#1E293B"/>
+  <text x="184" y="462" fill="#CBD5E1" font-family="Arial,sans-serif" font-size="12">/help</text>
+  <rect x="267" y="442" width="108" height="30" rx="15" fill="#1E293B"/>
+  <text x="285" y="462" fill="#CBD5E1" font-family="Arial,sans-serif" font-size="12">/status</text>
+  <rect x="434" y="182" width="626" height="438" rx="18" fill="#0B1423"/>
+  <text x="470" y="224" fill="#94A3B8" font-family="Arial,sans-serif" font-size="13" letter-spacing="2">SAMPLE CONVERSATION</text>
+  <rect x="470" y="254" width="350" height="74" rx="16" fill="#1E293B"/>
+  <text x="494" y="283" fill="#E2E8F0" font-family="Arial,sans-serif" font-size="15">How can I check an order?</text>
+  <text x="494" y="306" fill="#64748B" font-family="Arial,sans-serif" font-size="12">Visitor · 10:42</text>
+  <rect x="622" y="350" width="398" height="116" rx="16" fill="#12314A" stroke="#38BDF8" stroke-opacity=".25"/>
+  <text x="648" y="383" fill="#BAE6FD" font-family="Arial,sans-serif" font-size="12" letter-spacing="1">AI-ASSISTED RESPONSE</text>
+  <text x="648" y="414" fill="#E2E8F0" font-family="Arial,sans-serif" font-size="15">Use the tracking link from your</text>
+  <text x="648" y="438" fill="#E2E8F0" font-family="Arial,sans-serif" font-size="15">confirmation message to view updates.</text>
+  <rect x="470" y="506" width="550" height="58" rx="14" fill="#111C2E" stroke="#FFFFFF" stroke-opacity=".1"/>
+  <text x="496" y="541" fill="#64748B" font-family="Arial,sans-serif" font-size="14">Illustrative interface — replace with real project imagery</text>
+</svg>

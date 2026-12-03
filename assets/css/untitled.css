@@ -1,0 +1,46 @@
+#Python, #wp, #Laravel, #Linux, #ruby, #PHP, #Flask, #nodejs {
+  display: none;
+}
+
+@media (min-width:1200px) {
+  #Python, #wp, #Laravel, #Linux, #ruby, #PHP, #Flask, #nodejs {
+    display: block;
+  }
+}
+
+@media (min-width:1200px) {
+  #Laravel {
+    color: var(--bs-cyan);
+    position: relative;
+    right: 496px;
+    top: 155px;
+    display: block;
+  }
+}
+
+@media (min-width:1200px) {
+  #Python {
+    color: var(--bs-yellow);
+    top: 20.6%;
+    position: relative;
+    display: block;
+    left: 399px;
+  }
+}
+
+@media (min-width:1400px) {
+  .container, .container-lg, .container-md, .container-sm, .container-xl, .container-xxl {
+    max-width: 1320px;
+  }
+}
+
+.banner_icon {
+  font-size: 55px;
+}
+
+#PHP {
+  top: 210px;
+  position: relative;
+  left: 502px;
+}
+
